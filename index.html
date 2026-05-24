@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DISC Personality Test • 80 Questions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        input[type="range"] {
+            accent-color: #6366f1;
+            height: 14px;
+            border-radius: 9999px;
+        }
+        .question-card {
+            background-color: #1e2937;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-white min-h-screen">
+<div class="max-w-4xl mx-auto p-8">
+
+    <!-- START SCREEN -->
+    <div id="start-screen">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold">DISC Personality Test</h1>
+            <p class="mt-4 text-xl text-slate-300">80 Questions • D • I • S • C Model</p>
+            <p class="text-sm text-slate-400 mt-6">
+                <span class="text-emerald-400">0</span> = Does not describe me at all • 
+                <span class="text-violet-400">100</span> = Describes me perfectly
+            </p>
+        </div>
+        
+        <div class="flex justify-center mt-16">
+            <button onclick="startTest()" 
+                    class="px-20 py-8 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold text-3xl rounded-3xl shadow-2xl hover:scale-105 transition-all">
+                Begin the Test
+            </button>
+        </div>
+    </div>
+
+    <!-- RULES SCREEN -->
+    <div id="rules-screen" class="hidden">
+        <div class="max-w-2xl mx-auto bg-slate-900 rounded-3xl p-12 text-center">
+            <h2 class="text-4xl font-bold mb-8">Important Instructions</h2>
+            <div class="text-lg leading-relaxed text-slate-200 space-y-6">
+                <p>Please answer based on how you <strong>typically</strong> behave in everyday situations.</p>
+                <p class="text-amber-400 font-medium">
+                    Focus on your natural style - not how you act in special situations or how you wish you were.
+                </p>
+            </div>
+
+            <div class="mt-10">
+                <p class="text-sm text-slate-400 mb-3">Type <span class="font-mono text-violet-400">"confirm"</span> to continue</p>
+                <input id="confirm-input" type="text" placeholder="confirm"
+                       class="bg-slate-800 border border-slate-600 rounded-2xl px-8 py-4 text-center text-xl w-64 focus:outline-none focus:border-violet-500">
+            </div>
+
+            <button onclick="checkConfirmation()" 
+                    class="mt-8 px-16 py-6 bg-violet-600 hover:bg-violet-500 rounded-3xl font-semibold text-xl transition-colors">
+                Continue to Questions
+            </button>
+        </div>
+    </div>
+
+    <!-- TEST SCREEN -->
+    <div id="test-screen" class="hidden">
+        <div id="questions-container" class="space-y-14"></div>
+        
+        <div class="flex justify-center mt-20">
+            <button onclick="submitTest()"
+                    class="px-20 py-8 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold text-3xl rounded-3xl shadow-2xl hover:scale-105 transition-all">
+                Finish Test • Reveal My DISC Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="results-screen" class="hidden">
+        <div class="bg-slate-900 rounded-3xl shadow-2xl p-14">
+            <h2 class="text-5xl font-bold text-center mb-12">Your DISC Personality Profile</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8" id="disc-grid"></div>
+
+            <div id="primary-type" class="text-center mt-16 text-4xl font-bold"></div>
+            <div id="description" class="mt-8 text-xl leading-relaxed text-slate-200 max-w-3xl mx-auto text-center"></div>
+
+            <div class="flex justify-center gap-6 mt-16">
+                <button onclick="copyResults()" class="px-12 py-6 bg-slate-800 rounded-3xl font-medium text-xl hover:bg-slate-700">📋 Copy Results</button>
+                <button onclick="saveAsImage()" class="px-12 py-6 bg-violet-600 text-white rounded-3xl font-medium text-xl hover:bg-violet-500">📸 Save as Image</button>
+            </div>
+            
+            <div class="text-center mt-12">
+                <button onclick="restartTest()" class="underline text-slate-400 hover:text-white">Retake Test</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 80 Questions - 20 per DISC trait
+const questions = [
+    // Dominance (D) - High score = High D
+    {text: "I am direct and get straight to the point.", disc: "D"},
+    {text: "I enjoy taking charge and leading others.", disc: "D"},
+    {text: "I am decisive and make quick decisions.", disc: "D"},
+    {text: "I am competitive and like to win.", disc: "D"},
+    {text: "I speak up when I disagree with something.", disc: "D"},
+    {text: "I am strong-willed and determined.", disc: "D"},
+    {text: "I enjoy challenges and difficult tasks.", disc: "D"},
+    {text: "I am confident in my abilities.", disc: "D"},
+    {text: "I prefer results over relationships.", disc: "D"},
+    {text: "I am comfortable with conflict if needed.", disc: "D"},
+    {text: "I like to be in control of situations.", disc: "D"},
+    {text: "I am bold and assertive.", disc: "D"},
+    {text: "I focus on goals and outcomes.", disc: "D"},
+    {text: "I am independent and self-reliant.", disc: "D"},
+    {text: "I move quickly and take action.", disc: "D"},
+    {text: "I am straightforward with people.", disc: "D"},
+    {text: "I enjoy solving problems efficiently.", disc: "D"},
+    {text: "I am ambitious and driven.", disc: "D"},
+    {text: "I like to be in positions of authority.", disc: "D"},
+    {text: "I am not afraid to take risks.", disc: "D"},
+
+    // Influence (I) - High score = High I
+    {text: "I am outgoing and talkative.", disc: "I"},
+    {text: "I enjoy meeting and interacting with new people.", disc: "I"},
+    {text: "I am enthusiastic and energetic.", disc: "I"},
+    {text: "I like to motivate and inspire others.", disc: "I"},
+    {text: "I enjoy being the center of attention.", disc: "I"},
+    {text: "I am persuasive and good at selling ideas.", disc: "I"},
+    {text: "I am optimistic and see the positive side.", disc: "I"},
+    {text: "I love telling stories and entertaining others.", disc: "I"},
+    {text: "I make friends easily.", disc: "I"},
+    {text: "I prefer working with people rather than alone.", disc: "I"},
+    {text: "I am expressive and show my emotions.", disc: "I"},
+    {text: "I enjoy social events and parties.", disc: "I"},
+    {text: "I am spontaneous and fun-loving.", disc: "I"},
+    {text: "I like to collaborate and brainstorm with others.", disc: "I"},
+    {text: "I am good at building relationships.", disc: "I"},
+    {text: "I am cheerful and positive.", disc: "I"},
+    {text: "I enjoy public speaking.", disc: "I"},
+    {text: "I get excited about new opportunities.", disc: "I"},
+    {text: "I am warm and friendly.", disc: "I"},
+    {text: "I like to be recognized and appreciated.", disc: "I"},
+
+    // Steadiness (S) - High score = High S
+    {text: "I am patient and calm under pressure.", disc: "S"},
+    {text: "I prefer stability and consistency.", disc: "S"},
+    {text: "I am a good listener.", disc: "S"},
+    {text: "I value harmony and avoid conflict.", disc: "S"},
+    {text: "I am loyal and dependable.", disc: "S"},
+    {text: "I work well as part of a team.", disc: "S"},
+    {text: "I am supportive of others.", disc: "S"},
+    {text: "I prefer a steady pace over rushing.", disc: "S"},
+    {text: "I am easy-going and cooperative.", disc: "S"},
+    {text: "I like routines and familiar environments.", disc: "S"},
+    {text: "I am gentle and kind-hearted.", disc: "S"},
+    {text: "I take time to build trust with people.", disc: "S"},
+    {text: "I am modest and humble.", disc: "S"},
+    {text: "I prefer cooperation over competition.", disc: "S"},
+    {text: "I am reliable and follow through.", disc: "S"},
+    {text: "I dislike sudden changes.", disc: "S"},
+    {text: "I am a peacemaker in groups.", disc: "S"},
+    {text: "I am thoughtful and considerate.", disc: "S"},
+    {text: "I value long-term relationships.", disc: "S"},
+    {text: "I am content with a peaceful environment.", disc: "S"},
+
+    // Conscientiousness (C) - High score = High C
+    {text: "I pay close attention to details.", disc: "C"},
+    {text: "I like things to be accurate and precise.", disc: "C"},
+    {text: "I plan carefully before taking action.", disc: "C"},
+    {text: "I value quality and high standards.", disc: "C"},
+    {text: "I analyze information thoroughly.", disc: "C"},
+    {text: "I prefer rules and procedures.", disc: "C"},
+    {text: "I am organized and systematic.", disc: "C"},
+    {text: "I am cautious and avoid unnecessary risks.", disc: "C"},
+    {text: "I focus on facts and logic.", disc: "C"},
+    {text: "I like to be well-prepared.", disc: "C"},
+    {text: "I am perfectionistic in my work.", disc: "C"},
+    {text: "I follow instructions carefully.", disc: "C"},
+    {text: "I think before I speak.", disc: "C"},
+    {text: "I prefer structure and order.", disc: "C"},
+    {text: "I am analytical and logical.", disc: "C"},
+    {text: "I value competence and expertise.", disc: "C"},
+    {text: "I like clear expectations and guidelines.", disc: "C"},
+    {text: "I am disciplined and self-controlled.", disc: "C"},
+    {text: "I check my work for mistakes.", disc: "C"},
+    {text: "I prefer working independently.", disc: "C"}
+];
+
+let userAnswers = new Array(questions.length).fill(50);
+
+function renderQuestions() {
+    const container = document.getElementById('questions-container');
+    let html = '';
+    questions.forEach((q, i) => {
+        const id = `q${i}`;
+        html += `
+            <div class="question-card rounded-3xl p-10">
+                <div class="text-lg leading-relaxed mb-8">${q.text}</div>
+                <div class="flex items-center gap-6">
+                    <span class="text-emerald-400 font-medium w-12 text-right">0</span>
+                    <input type="range" id="${id}" min="0" max="100" value="50"
+                           oninput="updateValue(this, ${i})" class="flex-1">
+                    <span class="text-violet-400 font-medium w-12">100</span>
+                </div>
+                <div class="text-center mt-6">
+                    <span id="${id}-val" class="text-4xl font-bold text-white">50</span>
+                    <span class="text-slate-400 text-xl">/100</span>
+                </div>
+            </div>`;
+    });
+    container.innerHTML = html;
+}
+
+function updateValue(slider, index) {
+    const val = parseInt(slider.value);
+    userAnswers[index] = val;
+    document.getElementById(slider.id + '-val').textContent = val;
+}
+
+function startTest() {
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('rules-screen').classList.remove('hidden');
+}
+
+function checkConfirmation() {
+    const input = document.getElementById('confirm-input').value.trim().toLowerCase();
+    if (input === "confirm") {
+        document.getElementById('rules-screen').classList.add('hidden');
+        document.getElementById('test-screen').classList.remove('hidden');
+        renderQuestions();
+    } else {
+        alert("Please type exactly 'confirm' to continue.");
+    }
+}
+
+function submitTest() {
+    document.getElementById('test-screen').classList.add('hidden');
+    document.getElementById('results-screen').classList.remove('hidden');
+    showResults();
+}
+
+function calculateDISC() {
+    let scores = { D: 0, I: 0, S: 0, C: 0 };
+    let counts = { D: 0, I: 0, S: 0, C: 0 };
+
+    questions.forEach((q, i) => {
+        scores[q.disc] += userAnswers[i];
+        counts[q.disc]++;
+    });
+
+    const results = {};
+    for (let trait in scores) {
+        results[trait] = Math.round(scores[trait] / counts[trait]);
+    }
+    return results;
+}
+
+function showResults() {
+    const scores = calculateDISC();
+    
+    const traitInfo = {
+        D: {name: "Dominance", color: "emerald"},
+        I: {name: "Influence", color: "violet"},
+        S: {name: "Steadiness", color: "amber"},
+        C: {name: "Conscientiousness", color: "rose"}
+    };
+
+    let gridHTML = '';
+    Object.keys(scores).forEach(trait => {
+        const score = scores[trait];
+        const info = traitInfo[trait];
+        gridHTML += `
+            <div class="bg-slate-800 rounded-2xl p-8 text-center">
+                <div class="text-${info.color}-400 text-2xl font-bold mb-2">${info.name} (${trait})</div>
+                <div class="text-6xl font-black text-white">${score}%</div>
+                <div class="h-3 bg-slate-700 rounded-full mt-6 overflow-hidden">
+                    <div class="h-full bg-${info.color}-500" style="width: ${score}%"></div>
+                </div>
+            </div>`;
+    });
+
+    document.getElementById('disc-grid').innerHTML = gridHTML;
+
+    // Find primary type
+    const primary = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+    const typeNames = {D: "Dominant", I: "Influential", S: "Steady", C: "Conscientious"};
+    document.getElementById('primary-type').innerHTML = `Primary Style: <span class="text-violet-400">${typeNames[primary]} (${primary})</span>`;
+
+    // Description
+    const desc = `Your highest score is in <strong>${typeNames[primary]}</strong>. This suggests you are ${primary === 'D' ? 'direct, decisive, and results-oriented' : primary === 'I' ? 'outgoing, enthusiastic, and people-oriented' : primary === 'S' ? 'patient, reliable, and team-focused' : 'analytical, precise, and quality-driven'}.`;
+    document.getElementById('description').innerHTML = desc;
+}
+
+function copyResults() {
+    const scores = calculateDISC();
+    let text = "DISC Personality Test Results\n\n";
+    const names = {D:"Dominance", I:"Influence", S:"Steadiness", C:"Conscientiousness"};
+    Object.keys(scores).forEach(t => {
+        text += `${names[t]} (${t}): ${scores[t]}%\n`;
+    });
+    navigator.clipboard.writeText(text).then(() => alert("Results copied!"));
+}
+
+function saveAsImage() {
+    html2canvas(document.getElementById('results-screen'), {scale: 2}).then(canvas => {
+        const a = document.createElement('a');
+        a.download = 'disc-personality-results.png';
+        a.href = canvas.toDataURL();
+        a.click();
+    });
+}
+
+function restartTest() {
+    location.reload();
+}
+</script>
+</body>
+</html>
